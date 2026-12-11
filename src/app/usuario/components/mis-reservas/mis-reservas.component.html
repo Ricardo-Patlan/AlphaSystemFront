@@ -1,0 +1,77 @@
+<div class="rx-pagina">
+  <div class="rx-encabezado">
+    <div>
+      <h1 class="rx-titulo">Mis reservas</h1>
+      <p class="rx-subtitulo">
+        Cuando un libro no tiene existencias puedes apartarlo desde su página en el
+        <a [routerLink]="['/catalogo']" style="color: #c96f2f">catálogo</a>. Te avisaremos aquí cuando se devuelva.
+      </p>
+    </div>
+  </div>
+
+  <div *ngIf="mensaje" class="rx-aviso">{{ mensaje }}</div>
+
+  <div class="rx-grid rx-grid-2">
+    <div class="rx-tarjeta">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px">
+        <h3 style="margin: 0">
+          Notificaciones
+          <span *ngIf="noLeidas" class="rx-chip rojo">{{ noLeidas }} nuevas</span>
+        </h3>
+        <button *ngIf="noLeidas" class="rx-btn sec chico" (click)="marcarTodas()">Marcar todas como leídas</button>
+      </div>
+
+      <div *ngIf="!notificaciones.length" class="rx-vacio">No tienes notificaciones.</div>
+
+      <div
+        *ngFor="let n of notificaciones"
+        (click)="marcarLeida(n)"
+        [style.background]="n.leida ? '#fff' : '#fffaf3'"
+        style="border: 1px solid #eee3d1; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; cursor: pointer"
+      >
+        <div style="display: flex; gap: 8px; align-items: start">
+          <i class="pi pi-bell" [style.color]="n.leida ? '#bbb' : '#c96f2f'" style="margin-top: 3px"></i>
+          <div style="flex: 1">
+            <div [style.fontWeight]="n.leida ? 400 : 600">{{ n.mensaje }}</div>
+            <small style="color: #8a7a62">{{ n.fecha | date: 'dd/MM/yyyy HH:mm' }}</small>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="rx-tarjeta">
+      <h3>Libros apartados</h3>
+      <div *ngIf="!reservas.length" class="rx-vacio">Aún no has apartado ningún libro.</div>
+
+      <table class="rx-tabla" *ngIf="reservas.length">
+        <thead>
+          <tr>
+            <th>Libro</th>
+            <th>Apartado el</th>
+            <th>Estado</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let r of reservas">
+            <td>
+              <a [routerLink]="['/libro', r.idLibro]" style="color: #3b2f1e; font-weight: 600">{{ r.libro?.titulo }}</a>
+              <div><small style="color: #8a7a62">{{ r.libro?.autor }}</small></div>
+            </td>
+            <td>{{ r.created_at | date: 'dd/MM/yyyy' }}</td>
+            <td><span [class]="'rx-chip ' + colorEstado(r.estado)">{{ textoEstado(r.estado) }}</span></td>
+            <td>
+              <button
+                *ngIf="r.estado === 'pendiente' || r.estado === 'notificada'"
+                class="rx-btn peligro chico"
+                (click)="cancelar(r)"
+              >
+                Cancelar
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

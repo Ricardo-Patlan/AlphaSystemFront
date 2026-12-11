@@ -1,0 +1,192 @@
+<div class="body">
+  <div class="titulo" @fadeUp>
+    <span>PRÉSTAMOS</span>
+  </div>
+
+  <div class="lista">
+    <div class="usuarios">
+      <div class="contenido">
+        <div class="lis">
+
+          <p-table
+            #dt
+            [value]="rows"
+            dataKey="idPrestamo"
+            rowGroupMode="subheader"
+            groupRowsBy="groupKey"
+            sortField="groupName"
+            sortMode="single"
+            [paginator]="true"
+            [rows]="10"
+            [rowsPerPageOptions]="[10,25,50]"
+            [globalFilterFields]="['idPrestamo','groupName','groupEmail','libroTitulo']"
+            [tableStyle]="{'min-width':'72rem'}"
+            
+            responsiveLayout="scroll"
+            scrollable="true"
+          scrollHeight="460px"
+          [loading]="loading"
+          @fadeSimple
+          >
+            <ng-template #caption>
+              <div class="toolbar">
+                <span class="p-input-icon-left ml-auto">
+                  <i class="pi pi-search"></i>
+                  <input #gb pInputText type="text"
+                         placeholder="Buscar por ID, usuario, correo o libro"
+                         (input)="dt.filterGlobal(gb.value, 'contains')" />
+                </span>
+              </div>
+            </ng-template>
+
+            <ng-template #header>
+              <tr>
+                <th style="width:10rem" pSortableColumn="idPrestamo">
+                  # Préstamo <p-sortIcon field="idPrestamo"></p-sortIcon>
+                </th>
+                <th pSortableColumn="libroTitulo">
+                  Libro <p-sortIcon field="libroTitulo"></p-sortIcon>
+                </th>
+                <th pSortableColumn="fechaPrestamo">
+                  Fecha préstamo <p-sortIcon field="fechaPrestamo"></p-sortIcon>
+                </th>
+                <th pSortableColumn="fechaEntrega">
+                  Fecha devolución <p-sortIcon field="fechaEntrega"></p-sortIcon>
+                </th>
+                <th>
+                  Estado
+                  <p-columnFilter field="estadoKey" matchMode="equals" [showMenu]="false">
+                    <ng-template #filter let-value let-filter="filterCallback">
+                      <p-dropdown
+                        [options]="estadoOptions"
+                        [ngModel]="value"
+                        (ngModelChange)="filter($event)"
+                        placeholder="Todos"
+                        [showClear]="true"
+                        styleClass="w-full md:w-14rem"
+                      ></p-dropdown>
+                    </ng-template>
+                  </p-columnFilter>
+                </th>
+                <th style="width:10rem">
+                  Multa
+                  <p-columnFilter field="multaFlag" matchMode="equals" [showMenu]="false">
+                    <ng-template #filter let-value let-filter="filterCallback">
+                      <p-dropdown
+                        [options]="multaOptions"
+                        [ngModel]="value"
+                        (ngModelChange)="filter($event)"
+                        placeholder="Todas"
+                        [showClear]="true"
+                        styleClass="w-full md:w-10rem"
+                      ></p-dropdown>
+                    </ng-template>
+                  </p-columnFilter>
+                </th>
+                <th style="width:16rem">Acciones</th>
+              </tr>
+            </ng-template>
+
+            <ng-template #groupheader let-row let-expanded="expanded">
+              <tr class="p-rowgroup-header">
+                <td colspan="7">
+                  <button
+                    type="button"
+                    pButton
+                    pRipple
+                    [pRowToggler]="row"
+                    text
+                    rounded
+                    plain
+                    class="mr-2"
+                    [icon]="expanded ? 'pi pi-chevron-down' : 'pi pi-chevron-right'">
+                  </button>
+
+                  <img
+                    [alt]="row.groupName"
+                    [src]="row.groupAvatar || 'assets/user_icon.png'"
+                    class="avatar" />
+
+                  <span class="font-bold ml-2">{{ row.groupName }}</span>
+                  <small class="correo ml-2">{{ row.groupEmail }}</small>
+                </td>
+              </tr>
+            </ng-template>
+
+            <ng-template #groupfooter let-row>
+              <tr class="p-rowgroup-footer">
+                <td colspan="6" style="text-align:right">Total de préstamos del usuario</td>
+                <td>{{ calcularTotalPorUsuario(row.groupKey) }}</td>
+              </tr>
+            </ng-template>
+
+            <ng-template #expandedrow let-row >
+              <tr class="clickable-row cursor-pointer" (click)="onRowClick(row)"
+    tabindex="0">
+                <td>#{{ row.idPrestamo }}</td>
+                <td>{{ row.libroTitulo }}</td>
+                <td>{{ row.fechaPrestamo | date:'dd/MM/yyyy' }}</td>
+                <td>{{ row.fechaEntrega | date:'dd/MM/yyyy' }}</td>
+                <td>
+                  <p-tag [value]="row.estadoLabel" [severity]="row.estadoSeverity"></p-tag>
+                </td>
+                <td class="text-right">
+                  <ng-container *ngIf="row.multa > 0; else sinMulta">
+                    ${{ row.multa | number:'1.2-2' }}
+                  </ng-container>
+                  <ng-template #sinMulta>—</ng-template>
+                </td>
+                <td class="acciones" (click)="$event.stopPropagation()"
+        (mousedown)="$event.stopPropagation()">
+                  <button
+                    pButton
+                    pRipple
+                    label="Pagar multa"
+                    icon="pi pi-wallet"
+                    class="p-button-sm p-button-danger"
+                    (click)="confirmPagarMulta(row)"
+                    [disabled]="row.multa <= 0 || row.devuelto == 1 || loadingIds.has(row.idPrestamo)"
+                  ></button>
+
+                  <button
+                    pButton
+                    pRipple
+                    label="Marcar devuelto"
+                    icon="pi pi-check"
+                    class="p-button-sm p-button-success"
+                    (click)="confirmMarcarDevuelto(row)"
+                    [disabled]="row.devuelto === 1 || row.multa > 0 || loadingIds.has(row.idPrestamo)"
+                  ></button>
+                </td>
+              </tr>
+            </ng-template>
+
+            <ng-template #emptymessage>
+              <tr>
+                <td colspan="7">No se encontraron préstamos.</td>
+              </tr>
+            </ng-template>
+
+          <ng-template pTemplate="loadingicon">
+            <ng-lottie
+              [options]="spinner"
+              style="width:80px; height:80px; margin:auto"
+              autoplay
+              loop
+            ></ng-lottie>
+          </ng-template>
+          </p-table>
+
+        </div>
+      </div>
+    </div>
+  </div>
+<div class="boton">
+      <div [style]="{ position: 'relative' }">
+        
+        <p-speeddial [model]="items" direction="up" [style]="{ position: 'absolute', right: 0, bottom: 0 }" [buttonProps]="{  rounded: true }" [tooltipOptions]="{ tooltipPosition: 'left' }" />
+    </div>
+    </div>
+  <p-confirmDialog></p-confirmDialog>
+  <p-toast></p-toast>
+</div>

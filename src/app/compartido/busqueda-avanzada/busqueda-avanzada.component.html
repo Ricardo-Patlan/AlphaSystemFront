@@ -1,0 +1,161 @@
+<div class="rx-pagina">
+  <div class="rx-encabezado">
+    <div>
+      <h1 class="rx-titulo">Búsqueda avanzada</h1>
+      <p class="rx-subtitulo">
+        Filtra por género, autor, estado y rango de fechas. Haz clic en un encabezado para ordenar.
+        <span *ngIf="!roles.tiene('bibliotecario')"> Solo se muestran tus préstamos.</span>
+      </p>
+    </div>
+    <div class="rx-tabs">
+      <button [class.activo]="pestana === 'libros'" (click)="cambiarPestana('libros')">
+        <i class="pi pi-book"></i> Libros
+      </button>
+      <button [class.activo]="pestana === 'prestamos'" (click)="cambiarPestana('prestamos')">
+        <i class="pi pi-calendar"></i> Préstamos
+      </button>
+    </div>
+  </div>
+
+  <div class="rx-tarjeta" style="margin-bottom: 16px">
+    <div class="rx-filtros">
+      <label class="rx-campo" style="grid-column: span 2">
+        Buscar
+        <input
+          type="search"
+          [(ngModel)]="f.q"
+          (ngModelChange)="escribiendo()"
+          [placeholder]="pestana === 'libros' ? 'Título, autor, editorial o ISBN…' : 'Libro, ISBN, nombre o correo del usuario…'"
+        />
+      </label>
+
+      <label class="rx-campo">
+        Género
+        <select [(ngModel)]="f.idGenero" (ngModelChange)="buscar(1)">
+          <option value="">Todos</option>
+          <option *ngFor="let g of generos" [value]="g.idGenero">{{ g.nombreGenero }}</option>
+        </select>
+      </label>
+
+      <label class="rx-campo">
+        Autor
+        <input type="text" [(ngModel)]="f.autor" (ngModelChange)="escribiendo()" placeholder="Ej. García Márquez" />
+      </label>
+
+      <label class="rx-campo" *ngIf="pestana === 'libros'">
+        Estado del libro
+        <select [(ngModel)]="f.idEstadoLibro" (ngModelChange)="buscar(1)">
+          <option value="">Todos</option>
+          <option *ngFor="let e of estadosLibro" [value]="e.idEstadoU">{{ e.estadoLibro }}</option>
+        </select>
+      </label>
+
+      <label class="rx-campo" *ngIf="pestana === 'prestamos'">
+        Estado del préstamo
+        <select [(ngModel)]="f.estado" (ngModelChange)="buscar(1)">
+          <option value="">Todos</option>
+          <option *ngFor="let e of estadosPrestamo" [value]="e.valor">{{ e.texto }}</option>
+        </select>
+      </label>
+
+      <label class="rx-campo">
+        {{ pestana === 'libros' ? 'Registrado desde' : 'Prestado desde' }}
+        <input type="date" [(ngModel)]="f.desde" (ngModelChange)="buscar(1)" />
+      </label>
+
+      <label class="rx-campo">
+        Hasta
+        <input type="date" [(ngModel)]="f.hasta" (ngModelChange)="buscar(1)" />
+      </label>
+
+      <div>
+        <button class="rx-btn sec" (click)="limpiar()"><i class="pi pi-filter-slash"></i> Limpiar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="rx-tarjeta" [style.opacity]="cargando ? 0.6 : 1">
+    <div style="overflow-x: auto">
+      <table class="rx-tabla">
+        <thead>
+          <tr>
+            <th
+              *ngFor="let col of columnas[pestana]"
+              [class.ordenable]="col.ordenable"
+              [class.rx-num]="col.numero"
+              (click)="ordenarPor(col)"
+            >
+              {{ col.titulo }}
+              <span *ngIf="col.ordenable" style="font-size: 11px; opacity: 0.7">{{ flecha(col) }}</span>
+            </th>
+          </tr>
+        </thead>
+
+        <tbody *ngIf="pestana === 'libros'">
+          <tr *ngFor="let l of resultados">
+            <td>
+              <div style="font-weight: 600">{{ l.titulo }}</div>
+              <small style="color: #8a7a62">ISBN {{ l.isbn }} · {{ l.editorial }}</small>
+            </td>
+            <td>{{ l.autor }}</td>
+            <td>{{ l.genero?.nombreGenero ?? '—' }}</td>
+            <td class="rx-num">{{ l.anioPubli }}</td>
+            <td class="rx-num">{{ l.cantidad }}</td>
+            <td>
+              <span [class]="'rx-chip ' + (l.estado_libro?.estadoLibro === 'Disponible' ? 'verde' : 'naranja')">
+                {{ l.estado_libro?.estadoLibro ?? '—' }}
+              </span>
+            </td>
+            <td>{{ l.created_at | date: 'dd/MM/yyyy' }}</td>
+          </tr>
+        </tbody>
+
+        <tbody *ngIf="pestana === 'prestamos'">
+          <tr *ngFor="let p of resultados">
+            <td>
+              <div style="font-weight: 600">{{ p.titulo }}</div>
+              <small style="color: #8a7a62">{{ p.autor }} · {{ p.nombreGenero }}</small>
+            </td>
+            <td>
+              <div>{{ p.nombreUsr }} {{ p.apellidoP }}</div>
+              <small style="color: #8a7a62">{{ p.correoUsr }}</small>
+            </td>
+            <td>{{ p.fechaPrestamo | date: 'dd/MM/yyyy' }}</td>
+            <td>{{ p.fechaEntrega | date: 'dd/MM/yyyy' }}</td>
+            <td>
+              <span [class]="'rx-chip ' + estadoPrestamo(p).color">{{ estadoPrestamo(p).texto }}</span>
+            </td>
+            <td class="rx-num">{{ p.multa | currency: 'MXN' : 'symbol-narrow' }}</td>
+          </tr>
+        </tbody>
+
+        <tbody *ngIf="!cargando && !resultados.length">
+          <tr>
+            <td [attr.colspan]="columnas[pestana].length" class="rx-vacio">No hay resultados con estos filtros.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="rx-paginacion">
+      <span>Mostrando {{ paginacion.desde }}–{{ paginacion.hasta }} de {{ paginacion.total }}</span>
+
+      <div style="display: flex; gap: 6px; align-items: center">
+        <label class="rx-campo" style="flex-direction: row; align-items: center; gap: 6px">
+          Por página
+          <select [(ngModel)]="f.porPagina" (ngModelChange)="buscar(1)">
+            <option [ngValue]="5">5</option>
+            <option [ngValue]="10">10</option>
+            <option [ngValue]="25">25</option>
+            <option [ngValue]="50">50</option>
+          </select>
+        </label>
+        <button class="rx-btn sec chico" [disabled]="paginacion.pagina <= 1" (click)="buscar(1)">«</button>
+        <button class="rx-btn sec chico" [disabled]="paginacion.pagina <= 1" (click)="buscar(paginacion.pagina - 1)">‹ Anterior</button>
+        <span>Página {{ paginacion.pagina }} de {{ paginacion.ultima }}</span>
+        <button class="rx-btn sec chico" [disabled]="paginacion.pagina >= paginacion.ultima" (click)="buscar(paginacion.pagina + 1)">Siguiente ›</button>
+        <button class="rx-btn sec chico" [disabled]="paginacion.pagina >= paginacion.ultima" (click)="buscar(paginacion.ultima)">»</button>
+      </div>
+    </div>
+  </div>
+</div>

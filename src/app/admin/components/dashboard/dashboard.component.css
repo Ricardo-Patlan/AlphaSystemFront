@@ -1,0 +1,44 @@
+.grafica-meses {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 8px;
+  height: 220px;
+  align-items: end;
+}
+.columna {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+}
+.barra-contenedor {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.barra {
+  width: 70%;
+  max-width: 36px;
+  min-height: 2px;
+  background: #e08a4a;
+  border-radius: 6px 6px 0 0;
+  transition: height 0.4s ease;
+}
+.columna:hover .barra { background: #c96f2f; }
+.cantidad { font-size: 12px; color: #725b3a; font-weight: 600; margin-bottom: 4px; }
+.mes { font-size: 12px; color: #8a7a62; margin-top: 6px; }
+
+.ranking { margin-bottom: 12px; }
+.ranking-texto { display: flex; align-items: center; gap: 10px; }
+.posicion {
+  width: 26px; height: 26px; border-radius: 50%;
+  background: #fbf6ee; color: #725b3a; font-weight: 700; font-size: 13px;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.nombre { font-weight: 600; font-size: 14px; }
+.detalle { font-size: 12px; color: #8a7a62; }
+.total { margin-left: auto; font-weight: 700; color: #725b3a; }
+.ranking-barra { height: 6px; background: #f6efe3; border-radius: 4px; margin: 6px 0 0 36px; }
+.ranking-barra div { height: 100%; background: #e08a4a; border-radius: 4px; }

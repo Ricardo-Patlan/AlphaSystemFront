@@ -1,0 +1,149 @@
+
+
+<div *ngIf="loading" class="spinner-overlay">
+  <ng-lottie [options]="options" class="spinner"></ng-lottie>
+</div>
+
+<ng-container *ngIf="!loading">
+  <div class="contenedor">
+    <div class="novedades">
+      <div class="texto">
+        <div class="titulo">
+          <span>LIBROS</span>
+          <span>MÁGICOS</span>
+        </div>
+        <div class="descripcion">
+          <span
+            >Estos libros estan siendo muy recomendados, te sugerimos
+            explorarlos!</span
+          >
+        </div>
+        <div class="boton">
+          <a [routerLink]="['/catalogo']">
+            <span>Visita el catálogo</span>
+          </a>
+        </div>
+      </div>
+      <div class="librosseleccion">
+        <img [routerLink]="['/libro', libro.isbn]" style="cursor: pointer;"
+          *ngFor="let libro of librosdestacados"
+          [src]="libro.fotoUsr ? 'http://localhost:8000/storage/' + libro.fotoUsr : 'assets/book_icon.png'"
+          [alt]="libro.titulo"
+        />
+      </div>
+    </div>
+    <div class="seleccion">
+      <div class="libros">
+        <div class="fantasia">
+          <div class="titulo">
+            <span class="principal">Ficción</span>
+            <span class="subtitulo"
+              >Descubre estos nuevos libros sobre ficción que te podrían
+              encantar.</span
+            >
+          </div>
+          <div class="carousel">
+            <div
+              id="cast"
+              class="card"
+              style="width: 100vh; margin-top: 20px; margin-bottom: 20px;"
+            >
+              <p-carousel
+                [value]="librosFiccion"
+                [numVisible]="4"
+                [numScroll]="2"
+                [circular]="true"
+                [responsiveOptions]="responsiveOptions"
+                [showIndicators]="false"
+                class="w-100"
+              >
+                <ng-template pTemplate="item" let-product>
+                  <div
+                  id="anim" 
+                    class="rounded m-2 p-4"
+                    [routerLink]="['/libro', product.isbn]" style="cursor: pointer;"
+                    style="cursor: pointer;"
+                  >
+                    <div id="anim" class="anim">
+                      <div class="">
+                        <img
+                          id="im"
+                          [src]="product.fotoUsr ? 'http://localhost:8000/storage/' + product.fotoUsr : 'assets/book_icon.png'"
+                          [alt]="product.titulo"
+                          class="rounded-border"
+                        />
+                      </div>
+                    </div>
+                    <div class="estes  ">
+                      <div id="titulo" class="">
+                        <div class="princi ">{{ product.titulo }}</div>
+                        <div class=" secu font-light text-gray-400">
+                          {{ product.autor }}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </ng-template>
+              </p-carousel>
+            </div>
+          </div>
+        </div>
+
+        <div class="ciencia">
+          <div class="titulo">
+            <span class="principal">Ciencia</span>
+            <span class="subtitulo"
+              >Estos libros sobre ciencia te los recomendamos por su contenido y
+              exploración.</span
+            >
+          </div>
+          <div class="carousel">
+            <div
+              id="cast"
+              class="card"
+              style="width: 100vh; margin-top: 20px; margin-bottom: 20px;"
+            >
+              <p-carousel
+                [value]="librosCiencia"
+                [numVisible]="4"
+                [numScroll]="2"
+                [circular]="true"
+                [responsiveOptions]="responsiveOptions"
+                [showIndicators]="false"
+                class="w-100 "
+              >
+                <ng-template pTemplate="item" let-product>
+                  <div
+                  id="anim" 
+                    class="rounded m-2 p-4 "
+                    [routerLink]="['/libro', product.isbn]" style="cursor: pointer;"
+                    style="cursor: pointer;"
+                  >
+                    <div id="anim" class="">
+                      <div class="">
+                        <img
+                          id="im"
+                          [src]="product.fotoUsr ? 'http://localhost:8000/storage/' + product.fotoUsr : 'assets/book_icon.png'"
+                          [alt]="product.titulo"
+                          class="rounded-border"
+                        />
+                      </div>
+                    </div>
+                    <div class="estes ">
+                      <div id="titulo" class="mb-4">
+                        <div class=" princi ">{{ product.titulo }}</div>
+                        <div class=" secu font-light text-gray-400">
+                          {{ product.autor }}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </ng-template>
+              </p-carousel>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</ng-container>

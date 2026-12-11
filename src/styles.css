@@ -1,0 +1,128 @@
+@import "ng-zorro-antd/ng-zorro-antd.min.css";
+@import "primeicons/primeicons.css";
+@import "tailwindcss-primeui";
+@import "tailwindcss";
+
+.ant-modal-content {
+    padding: 00px !important;
+    .ant-modal-body{
+        padding: 2px !important;
+        border-radius: 16px !important;
+    }
+  }
+
+@font-face {
+  font-family: 'Euclid';
+  src: url('assets/fonts/Euclid Circular B Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'Euclid';
+  src: url('assets/fonts/Euclid Circular B Italic.ttf') format('truetype');
+  font-weight: 400;
+  font-style: italic;
+}
+
+@font-face {
+  font-family: 'Euclid';
+  src: url('assets/fonts/Euclid Circular B Light.ttf') format('truetype');
+  font-weight: 300;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'Euclid';
+  src: url('assets/fonts/Euclid Circular B Light Italic.ttf') format('truetype');
+  font-weight: 300;
+  font-style: italic;
+}
+
+@font-face {
+  font-family: 'Euclid';
+  src: url('assets/fonts/Euclid Circular B Medium.ttf') format('truetype');
+  font-weight: 500;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'Euclid';
+  src: url('assets/fonts/Euclid Circular B Medium Italic.ttf') format('truetype');
+  font-weight: 500;
+  font-style: italic;
+}
+
+@font-face {
+  font-family: 'Euclid';
+  src: url('assets/fonts/Euclid Circular B SemiBold.ttf') format('truetype');
+  font-weight: 600;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'Euclid';
+  src: url('assets/fonts/Euclid Circular B SemiBold Italic.ttf') format('truetype');
+  font-weight: 600;
+  font-style: italic;
+}
+
+@font-face {
+  font-family: 'Euclid';
+  src: url('assets/fonts/Euclid Circular B Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'Euclid';
+  src: url('assets/fonts/Euclid Circular B Bold Italic.ttf') format('truetype');
+  font-weight: 700;
+  font-style: italic;
+}
+
+body {
+  font-family: 'Euclid', sans-serif;
+}
+
+.rx-pagina { padding: 24px 28px; color: #3b2f1e; font-family: 'Euclid', sans-serif; }
+.rx-encabezado { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+.rx-titulo { font-size: 26px; font-weight: 700; color: #725b3a; margin: 0; }
+.rx-subtitulo { color: #8a7a62; margin: 2px 0 0; font-size: 14px; }
+.rx-tarjeta { background: #fff; border: 1px solid #eee3d1; border-radius: 14px; padding: 18px; box-shadow: 0 1px 3px rgba(114, 91, 58, .06); }
+.rx-tarjeta h3 { margin: 0 0 14px; font-size: 16px; color: #725b3a; }
+.rx-grid { display: grid; gap: 16px; }
+.rx-grid-2 { grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); }
+.rx-kpis { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); margin-bottom: 16px; }
+.rx-kpi { background: #fbf6ee; border: 1px solid #eee3d1; border-radius: 12px; padding: 14px 16px; }
+.rx-kpi .valor { font-size: 24px; font-weight: 700; color: #3b2f1e; }
+.rx-kpi .etiqueta { font-size: 13px; color: #8a7a62; }
+.rx-btn { border: 1px solid #725b3a; background: #725b3a; color: #fff; border-radius: 10px; padding: 8px 14px; font-size: 14px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.rx-btn:hover { background: #5e4a2e; }
+.rx-btn:disabled { opacity: .5; cursor: not-allowed; }
+.rx-btn.sec { background: #fff; color: #725b3a; }
+.rx-btn.sec:hover { background: #fbf6ee; }
+.rx-btn.peligro { background: #fff; color: #b3261e; border-color: #e6b3ae; }
+.rx-btn.chico { padding: 5px 10px; font-size: 13px; }
+.rx-campo { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: #725b3a; }
+.rx-campo input, .rx-campo select { border: 1px solid #e5d9c5; border-radius: 8px; padding: 7px 10px; font-size: 14px; background: #fff; color: #3b2f1e; min-width: 0; }
+.rx-filtros { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); align-items: end; }
+.rx-tabla { width: 100%; border-collapse: collapse; font-size: 14px; }
+.rx-tabla th { text-align: left; background: #fbf6ee; color: #725b3a; font-weight: 600; padding: 9px 10px; border-bottom: 1px solid #eee3d1; white-space: nowrap; }
+.rx-tabla th.ordenable { cursor: pointer; user-select: none; }
+.rx-tabla th.ordenable:hover { color: #3b2f1e; }
+.rx-tabla td { padding: 9px 10px; border-bottom: 1px solid #f3ebdd; vertical-align: middle; }
+.rx-tabla tr:hover td { background: #fffaf3; }
+.rx-num { text-align: right !important; font-variant-numeric: tabular-nums; }
+.rx-chip { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #f1ece4; color: #725b3a; }
+.rx-chip.verde { background: #e3f4e6; color: #22703a; }
+.rx-chip.azul { background: #e5eefb; color: #2856a3; }
+.rx-chip.rojo { background: #fbe7e5; color: #b3261e; }
+.rx-chip.gris { background: #eeeeee; color: #666; }
+.rx-chip.naranja { background: #fdeedd; color: #a2560f; }
+.rx-vacio { text-align: center; color: #8a7a62; padding: 26px 0; font-style: italic; }
+.rx-paginacion { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; font-size: 14px; color: #8a7a62; }
+.rx-tabs { display: inline-flex; background: #f6efe3; border-radius: 12px; padding: 4px; gap: 4px; }
+.rx-tabs button { border: 0; background: transparent; padding: 7px 16px; border-radius: 9px; color: #725b3a; cursor: pointer; font-size: 14px; }
+.rx-tabs button.activo { background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.08); font-weight: 600; }
+.rx-aviso { background: #fdeedd; border: 1px solid #f5d3ae; color: #7a4510; border-radius: 10px; padding: 10px 14px; margin-bottom: 12px; font-size: 14px; }

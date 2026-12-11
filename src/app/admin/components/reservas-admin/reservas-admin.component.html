@@ -1,0 +1,62 @@
+<div class="rx-pagina">
+  <div class="rx-encabezado">
+    <div>
+      <h1 class="rx-titulo">Reservas</h1>
+      <p class="rx-subtitulo">
+        Libros apartados por los usuarios. Al devolverse un libro se notifica automáticamente a quien lleva más tiempo esperando.
+      </p>
+    </div>
+    <label class="rx-campo">
+      Estado
+      <select [(ngModel)]="estado" (ngModelChange)="cargar()">
+        <option *ngFor="let e of estados" [value]="e.valor">{{ e.texto }}</option>
+      </select>
+    </label>
+  </div>
+
+  <div *ngIf="mensaje" class="rx-aviso">{{ mensaje }}</div>
+
+  <div class="rx-tarjeta">
+    <table class="rx-tabla">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Libro</th>
+          <th>Usuario</th>
+          <th>Fecha de reserva</th>
+          <th>Notificada</th>
+          <th>Estado</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let r of reservas">
+          <td>{{ r.idReserva }}</td>
+          <td>
+            <div>{{ r.libro?.titulo }}</div>
+            <small style="color: #8a7a62">{{ r.libro?.autor }} · {{ r.libro?.cantidad }} disponibles</small>
+          </td>
+          <td>
+            <div>{{ r.usuario?.nombreUsr }} {{ r.usuario?.apellidoP }}</div>
+            <small style="color: #8a7a62">{{ r.usuario?.correoUsr }}</small>
+          </td>
+          <td>{{ r.created_at | date: 'dd/MM/yyyy HH:mm' }}</td>
+          <td>{{ r.fechaNotificacion ? (r.fechaNotificacion | date: 'dd/MM/yyyy HH:mm') : '—' }}</td>
+          <td><span [class]="'rx-chip ' + colorEstado(r.estado)">{{ r.estado }}</span></td>
+          <td>
+            <button
+              *ngIf="r.estado === 'pendiente' || r.estado === 'notificada'"
+              class="rx-btn peligro chico"
+              (click)="cancelar(r)"
+            >
+              Cancelar
+            </button>
+          </td>
+        </tr>
+        <tr *ngIf="!cargando && !reservas.length">
+          <td colspan="7" class="rx-vacio">No hay reservas con este filtro.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

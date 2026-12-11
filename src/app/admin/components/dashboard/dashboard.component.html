@@ -1,0 +1,112 @@
+<div class="rx-pagina">
+  <div class="rx-encabezado">
+    <div>
+      <h1 class="rx-titulo">Dashboard</h1>
+      <p class="rx-subtitulo">Estadísticas de préstamos, libros y multas</p>
+    </div>
+
+    <div style="display: flex; gap: 8px; align-items: end; flex-wrap: wrap">
+      <label class="rx-campo">
+        Año
+        <select [(ngModel)]="anio" (ngModelChange)="cargar()">
+          <option *ngFor="let a of anios" [ngValue]="a">{{ a }}</option>
+        </select>
+      </label>
+      <button class="rx-btn" (click)="exportar('pdf')" [disabled]="!!exportando">
+        <i class="pi pi-file-pdf"></i> {{ exportando === 'pdf' ? 'Generando…' : 'Exportar PDF' }}
+      </button>
+      <button class="rx-btn sec" (click)="exportar('excel')" [disabled]="!!exportando">
+        <i class="pi pi-file-excel"></i> {{ exportando === 'excel' ? 'Generando…' : 'Exportar Excel' }}
+      </button>
+    </div>
+  </div>
+
+  <div *ngIf="error" class="rx-aviso">{{ error }}</div>
+  <div *ngIf="cargando && !datos" class="rx-vacio">Cargando estadísticas…</div>
+
+  <ng-container *ngIf="datos">
+    <div class="rx-kpis">
+      <div class="rx-kpi">
+        <div class="valor">{{ datos.resumen.prestamosAnio }}</div>
+        <div class="etiqueta">Préstamos en {{ datos.anio }}</div>
+      </div>
+      <div class="rx-kpi">
+        <div class="valor">{{ datos.resumen.prestamosActivos }}</div>
+        <div class="etiqueta">Préstamos activos</div>
+      </div>
+      <div class="rx-kpi">
+        <div class="valor">{{ datos.resumen.multasPendientes | currency: 'MXN' : 'symbol-narrow' }}</div>
+        <div class="etiqueta">Multas pendientes</div>
+      </div>
+      <div class="rx-kpi">
+        <div class="valor">{{ datos.resumen.multasCobradas | currency: 'MXN' : 'symbol-narrow' }}</div>
+        <div class="etiqueta">Multas cobradas</div>
+      </div>
+      <div class="rx-kpi">
+        <div class="valor">{{ datos.resumen.reservasActivas }}</div>
+        <div class="etiqueta">Reservas activas</div>
+      </div>
+    </div>
+
+    <div class="rx-tarjeta" style="margin-bottom: 16px">
+      <h3>Préstamos por mes · {{ datos.anio }}</h3>
+      <div class="grafica-meses">
+        <div class="columna" *ngFor="let m of datos.prestamosPorMes" [title]="m.mes + ': ' + m.total + ' préstamos'">
+          <span class="cantidad">{{ m.total }}</span>
+          <div class="barra-contenedor">
+            <div class="barra" [style.height.%]="porcentaje(m.total, maxMes)"></div>
+          </div>
+          <span class="mes">{{ m.mes.substring(0, 3) }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="rx-grid rx-grid-2">
+      <div class="rx-tarjeta">
+        <h3>Libros más prestados</h3>
+        <div *ngIf="!datos.librosMasPrestados.length" class="rx-vacio">Aún no hay préstamos.</div>
+        <div class="ranking" *ngFor="let l of datos.librosMasPrestados; let i = index">
+          <div class="ranking-texto">
+            <span class="posicion">{{ i + 1 }}</span>
+            <div>
+              <div class="nombre">{{ l.titulo }}</div>
+              <div class="detalle">{{ l.autor }}</div>
+            </div>
+            <span class="total">{{ l.total }}</span>
+          </div>
+          <div class="ranking-barra"><div [style.width.%]="porcentaje(l.total, maxLibro)"></div></div>
+        </div>
+      </div>
+
+      <div class="rx-tarjeta">
+        <h3>Usuarios con más multas</h3>
+        <div *ngIf="!datos.usuariosConMasMultas.length" class="rx-vacio">Ningún usuario tiene multas.</div>
+        <table class="rx-tabla" *ngIf="datos.usuariosConMasMultas.length">
+          <thead>
+            <tr>
+              <th>Usuario</th>
+              <th class="rx-num">Multas</th>
+              <th class="rx-num">Total</th>
+              <th class="rx-num">Pendiente</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let u of datos.usuariosConMasMultas">
+              <td>
+                <div>{{ u.nombre }}</div>
+                <div class="detalle">{{ u.correoUsr }}</div>
+              </td>
+              <td class="rx-num">{{ u.numMultas }}</td>
+              <td class="rx-num">{{ u.montoTotal | currency: 'MXN' : 'symbol-narrow' }}</td>
+              <td class="rx-num">
+                <span [class]="'rx-chip ' + (u.montoPendiente > 0 ? 'rojo' : 'verde')">
+                  {{ u.montoPendiente | currency: 'MXN' : 'symbol-narrow' }}
+                </span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </ng-container>
+</div>

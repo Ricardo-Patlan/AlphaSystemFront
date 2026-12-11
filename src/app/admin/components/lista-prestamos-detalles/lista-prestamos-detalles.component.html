@@ -1,0 +1,149 @@
+<p-toast position="top-right"></p-toast>
+
+ <p-toast position="top-right"></p-toast>
+
+<div class="detalle-prestamo-wrap">
+
+  <div class="back-floating">
+    <button
+      pButton
+      pRipple
+      icon="pi pi-arrow-left"
+      label="Regresar"
+      class="back-btn"
+      (click)="goBack()"
+    ></button>
+  </div>
+
+  <ng-container *ngIf="modoEdicion; else nuevoForm">
+
+    <div class="loading" *ngIf="cargando" @fadeSimple>
+      <ng-lottie [options]="spinner" class="lottie"></ng-lottie>
+      <p>Cargando datos del préstamo...</p>
+    </div>
+
+    <ng-container *ngIf="!cargando && usuario && libro" @fadeUp>
+
+      <header class="header-card card" @fadeUp>
+        <div class="left">
+          <h1>Préstamo #{{ prestamoId }}</h1>
+        </div>
+      </header>
+
+      <section class="details-grid">
+
+        <article class="card book-card" @fadeSimple>
+          <div class="cover">
+            <img
+              *ngIf="libro?.fotoUsr"
+              [src]="photoUrl(libro.fotoUsr)"
+              alt="Portada del libro"
+            />
+            <div class="cover-fallback" *ngIf="!libro?.fotoUsr">
+              <i class="pi pi-book"></i>
+            </div>
+          </div>
+
+          <div class="info">
+            <h2 class="title">{{ libro?.titulo || '—' }}</h2>
+            <div class="rows">
+              <div class="row"><span>Autor</span><strong>{{ libro?.autor || '—' }}</strong></div>
+              <div class="row"><span>Edición</span><strong>{{ libro?.edicion || '—' }}</strong></div>
+              <div class="row"><span>Año</span><strong>{{ libro?.anioPubli || '—' }}</strong></div>
+              <div class="row"><span>Stock</span><strong>{{ libro?.cantidad ?? '—' }}</strong></div>
+              <div class="row">
+                <span>Género</span>
+                <strong>{{ libroGeneroLabel }}</strong>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="card user-card" @fadeSimple>
+          <div class="user">
+            <div class="avatar">
+              <img
+                *ngIf="usuario?.fotoUsr"
+                [src]="photoUrl(usuario.fotoUsr)"
+                alt="Avatar de usuario"
+              />
+              <span *ngIf="!usuario?.fotoUsr">{{ initials(usuario?.nombreUsr + ' ' + usuario?.apellidoP) }}</span>
+            </div>
+            <div class="uinfo">
+              <h2 class="name">{{ usuario?.nombreUsr }} {{ usuario?.apellidoP }}</h2>
+              <div class="sub">{{ usuario?.correoUsr || '—' }}</div>
+            </div>
+          </div>
+
+          <div class="rows">
+            <div class="row"><span>Teléfono</span><strong>{{ usuario?.telefonoUsr || '—' }}</strong></div>
+            <div class="row"><span>Dirección</span><strong>{{ usuario?.calle || '—' }}, {{ usuario?.colonia || '—' }}</strong></div>
+            <div class="row"><span>Tipo de usuario</span><strong>{{ usuarioTipoLabel }}</strong></div>
+            <div class="row"><span>Estado</span><strong>{{ usuarioEstadoLabel }}</strong></div>
+          </div>
+        </article>
+
+        <aside class="card resume-card" @fadeSimple>
+          <h3 class="resume-title">Resumen</h3>
+          <div class="resume-rows">
+            <div class="r"><span>Libro</span><strong>{{ libro?.titulo || '—' }}</strong></div>
+            <div class="r"><span>Usuario</span><strong>{{ usuario?.nombreUsr }} {{ usuario?.apellidoP }}</strong></div>
+            <div class="r"><span>Prestado</span><strong>{{ fechaPrestamo | date:'dd/MM/yyyy' }}</strong></div>
+            <div class="r"><span>Entrega pactada</span><strong>{{ fechaEntrega | date:'dd/MM/yyyy' }}</strong></div>
+            <div class="r">
+              <span>Estado</span>
+              <strong>
+                <p-tag [value]="estadoLabel" [severity]="estadoSeverity"></p-tag>
+              </strong>
+            </div>
+            <div class="r">
+              <span>Multa</span>
+              <strong [class.deuda]="multaRestante > 0">{{ multaRestante | currency:'USD':'symbol':'1.2-2' }}</strong>
+            </div>
+            <div class="r">
+              <span>Tiempo</span>
+              <strong>
+                <p-tag [value]="diasChipLabel" [severity]="diasChipSeverity"></p-tag>
+              </strong>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button
+              pButton
+              pRipple
+              label="Pagar multa"
+              icon="pi pi-wallet"
+              class="p-button-danger"
+              (click)="pagarMulta()"
+              [disabled]="devuelto || multaRestante <= 0"
+            ></button>
+
+            <button
+              pButton
+              pRipple
+              label="Marcar devuelto"
+              icon="pi pi-check"
+              class="p-button-success"
+              (click)="regresarLibro()"
+              [disabled]="devuelto || multaRestante > 0"
+            ></button>
+          </div>
+
+          <div class="devuelto-msg" *ngIf="devuelto">
+            <i class="pi pi-check-circle"></i> Libro devuelto correctamente
+          </div>
+        </aside>
+
+      </section>
+    </ng-container>
+  </ng-container>
+
+  <ng-template #nuevoForm>
+    <div class="fallback-new card" @fadeUp>
+      <h2>Nuevo préstamo</h2>
+      <p>Esta vista está pensada para detalle. Para crear un préstamo usa el componente de “Nuevo préstamo”.</p>
+    </div>
+  </ng-template>
+</div>
+
